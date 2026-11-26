@@ -38,4 +38,6 @@ For Vercel, put the single HTML file in the deployment root and use the **Other*
 
 ## Artwork
 
+The Q&A chapter adds an embedded WebP portrait sheet generated with the built-in ImageGen tool. The prompt called for a precise 2 × 2 grid of imagined historical likenesses in a museum oil-painting style, with warm side lighting and visible linen texture. The top row depicts Al-Farabi in blue slate and the Brethren of Purity as three tenth-century Basran scholars in olive and ochre. The bottom row depicts Ibn Sina in wine-colored robes and Mulla Sadra with a silver beard and dark teal robe. The prompt specified square head-and-shoulders compositions, hard grid divisions, and no lettering or watermark.
+
 Generated with the built-in ImageGen tool and embedded in `index.html`. The prompts requested opposing limestone and bronze-filament profiles for the opening, a first-person cedar-paneled study and isolated hands for the Flying Man, and flat scans of aged lime plaster and dark walnut. Four additional prompts used fixed 3D camera frames to request realistic weathered limestone and slate, hand-carved entrance doors, worn walnut courtroom pews with soft window light, and a judge’s bench with period woodwork. The 3D model includes the enlarged scales relief.

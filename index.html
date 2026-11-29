@@ -88,7 +88,6 @@ nav a[aria-current]{font-weight:700;color:var(--gold)}
 #farabi{background:#111923;--line:#b6c5d545;--gold:#f3d294;--muted:#bbc8d3}
 #ikhwan{background:#142720;--line:#b1d0a845;--gold:#cbdb9d;--muted:#bfd0c1}
 #ibn{background:#13171b;--line:#c5bda549;--gold:#ead0a0;--muted:#bec5c9}
-#sadra{background:#2a1c16;--line:#efc1a244;--gold:#f2c39b;--muted:#ddc6b7}
 #court{background:#221b16;--line:#deb99755;--gold:#f3d296;--muted:#d1bdab}
 .cosmos-layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(17rem,.82fr);background:#0b121b}
 .scene{position:relative;min-width:0;min-height:0;overflow:hidden;isolation:isolate;background:#0c141d}
@@ -135,13 +134,6 @@ details[open]>summary{margin-bottom:.65rem}
 .flying-copy.final-stage p{margin-inline:auto}
 .flying-copy.final-stage .controls{justify-content:center}
 .reply-box,.result{margin-top:1.2rem;padding:.8rem 1rem;border-left:2px solid var(--gold);background:#ffffff0a}
-.sadra-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.15rem;align-content:center}
-.sadra-grid figure{border-top:1px solid var(--line)}
-.sadra-grid canvas{width:100%;height:clamp(145px,32vh,335px);background:#211510}
-.sadra-grid figcaption{padding:.6rem 0;color:var(--muted);font-size:.9rem}
-.sadra-controls{grid-column:1/-1}
-.sadra-controls h3{margin:.3rem 0}
-.sadra-controls .controls{margin-top:.7rem}
 .room-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(1.5rem,6vw,6rem);padding-bottom:clamp(3rem,7vw,6rem)}
 .room-demo{background:#d9ccb2;padding:clamp(1rem,3vw,2.4rem);border:1px solid var(--line)}
 .room-demo p{margin-bottom:.8rem}
@@ -210,7 +202,7 @@ textarea{width:100%;min-height:5.5rem;resize:vertical;background:#161916;color:v
 footer{border-top:1px solid var(--line);padding:1.2rem 0;color:var(--muted)}
 .present{--head:56px}
 .present .lead,.present .essay-body{font-size:clamp(1.2rem,1.65vw,1.6rem)}
-.present .cosmos-copy,.present .diagram-copy,.present .sadra-controls,.present .flying-copy,.present .court-copy{font-size:clamp(1rem,1.48vw,1.48rem)}
+.present .cosmos-copy,.present .diagram-copy,.present .flying-copy,.present .court-copy{font-size:clamp(1rem,1.48vw,1.48rem)}
 .present-controls{position:fixed;z-index:9;right:1rem;bottom:.7rem;display:flex;gap:.4rem;background:#151412;padding:.3rem;border-radius:3px}
 .noscript{padding:1rem;background:#382112;color:#fff}
 @media(max-width:850px){
@@ -239,21 +231,19 @@ footer{border-top:1px solid var(--line);padding:1.2rem 0;color:var(--muted)}
  .diagram-layout{grid-template-columns:1fr;grid-template-rows:auto auto;align-content:center;gap:.7rem}
  .ikh-figure{gap:.35rem}.ikh-figure canvas{height:clamp(94px,16svh,140px)}
  .ikh-diagram{gap:.25rem}.diagram-node:not(:last-child)::after{height:.27rem;bottom:-.27rem}.ikh-diagram button{min-height:36px;padding:.26rem .65rem;font-size:.90rem}
- .diagram-copy p,.sadra-controls p{font-size:.92rem}.diagram-copy{gap:.4rem}
+ .diagram-copy p{font-size:.92rem}.diagram-copy{gap:.4rem}
  .ballot{grid-template-columns:1fr}
- .sadra-grid{gap:.65rem}.sadra-grid figcaption{font-size:.78rem}.sadra-grid canvas{height:clamp(140px,28vh,220px)}
  .flying-hands{width:110vw;bottom:-4%;height:65%}
  .flying-copy.final-stage{bottom:9%}
 }
 @media(max-height:540px) and (orientation:landscape){
  .sticky{min-height:0}
  .cosmos-layout{grid-template-columns:1.15fr 1fr;grid-template-rows:1fr}
- .cosmos-copy,.diagram-copy,.sadra-controls,.flying-copy,.court-copy{font-size:.85rem}
+ .cosmos-copy,.diagram-copy,.flying-copy,.court-copy{font-size:.85rem}
  .cosmos-copy{padding:.5rem}
  .ikh-diagram{gap:0}.ikh-diagram button{min-height:32px;padding:.15rem .6rem}
  .diagram-layout{grid-template-columns:1fr 1fr;grid-template-rows:1fr}
  .ikh-figure canvas{display:none}
- .sadra-grid canvas{height:26svh}
  .hero-footer{bottom:1rem}
  .hero-content h1{font-size:clamp(2.5rem,11svh,4.7rem)}
 }
@@ -262,6 +252,366 @@ footer{border-top:1px solid var(--line);padding:1.2rem 0;color:var(--muted)}
  .hero-intro{animation:none}
  .qa-bubble{animation:none}
  *{transition-duration:0s!important}
+}
+</style>
+<style id="sadra-styles">
+/* Static stage cards also serve as the fallback on short screens and without JS. */
+#sadra {
+  background:radial-gradient(ellipse at 26% 18%,#34231b,#201611 47rem,#1b1411);
+  --line:#efc1a244;
+  --gold:#f2c39b;
+  --muted:#ddc6b7;
+}
+.sadra-story {
+  --sadra-columns:minmax(0,1.62fr) minmax(0,1fr);
+  --sadra-gap:clamp(1.1rem,3vw,2.8rem);
+}
+.sadra-stage {
+  display:grid;
+  grid-template-columns:var(--sadra-columns);
+  gap:var(--sadra-gap);
+  align-items:center;
+}
+.sadra-stage+.sadra-stage {margin-top:2.75rem}
+.sadra-portrait {
+  position:relative;
+  aspect-ratio:3/2;
+  width:100%;
+  overflow:hidden;
+  border:1px solid var(--line);
+  background:#15100d;
+}
+.sadra-portrait img {
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  transform:scale(var(--frame-scale,1));
+}
+.sadra-copy .eyebrow {font-size:.72rem}
+.sadra-arabic {
+  color:var(--gold);
+  font:400 clamp(1.48rem,2.7vw,2.4rem)/1.35 var(--serif);
+  margin:.55rem 0 .24rem;
+}
+.sadra-copy .sadra-arabic {text-align:left}
+.sadra-copy h3 {font-size:clamp(2rem,4vw,4.25rem);text-wrap:pretty}
+.sadra-copy ul {
+  margin:clamp(.7rem,1.6vw,1.25rem) 0 0;
+  padding-inline-start:1.15em;
+  color:var(--muted);
+  font-size:clamp(.95rem,1.16vw,1.11rem);
+  line-height:1.48;
+}
+.sadra-copy li+li {margin-top:.32em}
+.sadra-copy li::marker {color:var(--gold)}
+.sadra-timeline,.sadra-controls {display:none}
+
+/* Overlap the five cards in one sticky panel. The scroll loop blends only adjacent portraits. */
+.sadra-story.is-interactive::after {
+  content:"";
+  display:block;
+  height:255svh;
+}
+.sadra-story.is-interactive .sadra-panel {
+  position:sticky;
+  top:var(--head);
+  min-height:calc(100svh - var(--head));
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr);
+  align-content:center;
+  align-items:center;
+  column-gap:clamp(.8rem,2vw,1.7rem);
+  row-gap:clamp(.65rem,1.8vh,1.25rem);
+  padding-block:.8rem 1.4rem;
+}
+.sadra-story.is-interactive .sadra-stages {display:grid;min-width:0}
+.sadra-story.is-interactive .sadra-stage {grid-area:1/1;margin:0;pointer-events:none}
+.sadra-story.is-interactive .sadra-portrait {opacity:var(--frame-opacity,0)}
+.sadra-story.is-interactive .sadra-copy {visibility:hidden}
+.sadra-story.is-interactive .sadra-stage[data-active] .sadra-copy {
+  visibility:visible;
+  pointer-events:auto;
+}
+.sadra-story.is-interactive .sadra-timeline {
+  position:relative;
+  display:grid;
+  gap:.55rem;
+  margin:0;
+  padding:0;
+  list-style:none;
+}
+.sadra-timeline::before {
+  content:"";
+  position:absolute;
+  inset:.5rem auto .5rem 50%;
+  border-left:1px solid var(--line);
+}
+.sadra-timeline button {
+  position:relative;
+  display:grid;
+  place-items:center;
+  width:2.75rem;
+  height:2.75rem;
+  min-height:0;
+  padding:0;
+  border-radius:50%;
+  background:#241913;
+  color:var(--muted);
+  font:600 .77rem/1 var(--sans);
+  font-variant-numeric:tabular-nums;
+}
+.sadra-timeline button:hover {border-color:var(--gold)}
+.sadra-timeline button[aria-current="step"] {
+  color:#201611;
+  background:var(--gold);
+  border-color:var(--gold);
+}
+.sadra-story.is-interactive .sadra-controls {display:flex;grid-column:2}
+.sadra-controls button,.sadra-controls a {font-size:.87rem}
+.sadra-controls a {margin-inline-start:.45rem;color:var(--muted)}
+.present .sadra-story.is-interactive .sadra-panel {padding-bottom:4.25rem}
+.present .sadra-copy ul {font-size:clamp(1rem,1.45vw,1.3rem)}
+.sadra-takeaway {
+  display:grid;
+  place-items:center;
+  gap:1.2rem;
+  padding-block:clamp(2.5rem,8vh,6rem);
+  margin-top:1.25rem;
+  border-top:1px solid var(--line);
+  text-align:center;
+}
+.sadra-takeaway blockquote {font-size:clamp(1.8rem,4.2vw,3.65rem)}
+.sadra-takeaway .sadra-arabic {font-size:clamp(1.7rem,4.7vw,3.75rem);margin:0 0 .6em}
+.sadra-takeaway .lead {margin:0}
+.sadra-takeaway a {color:var(--gold)}
+
+@media (prefers-reduced-motion:no-preference) {
+  .sadra-story[data-scene-visible] .sadra-stage[data-active] .sadra-copy {
+    animation:sadra-copy-in .32s ease-out both;
+  }
+  .sadra-story[data-scene-visible] .sadra-stage:first-child[data-active] .sadra-portrait::after {
+    content:"";
+    position:absolute;
+    inset:0;
+    background:radial-gradient(ellipse at 56% 48%,#f7ae5d4d,transparent 52%);
+    animation:sadra-heartbeat 2.35s ease-in-out 2 both;
+  }
+}
+@keyframes sadra-copy-in {
+  from {opacity:0;transform:translateY(.35rem)}
+  to {opacity:1;transform:translateY(0)}
+}
+@keyframes sadra-heartbeat {
+  0%,40%,100% {opacity:0}
+  16% {opacity:.45}
+  23% {opacity:.13}
+  29% {opacity:.3}
+}
+@media (max-width:719px) {
+  .sadra-story {--sadra-columns:minmax(0,1fr);--sadra-gap:.65rem}
+  .sadra-story.is-interactive .sadra-panel {grid-template-columns:minmax(0,1fr);row-gap:.65rem}
+  .sadra-story.is-interactive .sadra-timeline {
+    grid-row:2;
+    grid-auto-flow:column;
+    justify-content:space-between;
+    width:min(100%,23rem);
+  }
+  .sadra-timeline::before {inset:50% .5rem auto;border-left:0;border-top:1px solid var(--line)}
+  .sadra-story.is-interactive .sadra-portrait {max-width:calc(43svh + 3rem);justify-self:center}
+  .sadra-story.is-interactive .sadra-controls {grid-column:1}
+  .sadra-copy h3 {font-size:clamp(1.75rem,6.9vw,2.65rem)}
+  .sadra-arabic {margin:.22rem 0}
+  .sadra-controls button {padding-inline:.67rem}
+}
+@media (max-width:719px) and (max-height:670px) {
+  .sadra-story {--sadra-gap:.4rem}
+  .sadra-story.is-interactive .sadra-panel {padding-block:.6rem;row-gap:.45rem}
+  .present .sadra-story.is-interactive .sadra-panel {padding-bottom:4.25rem}
+  .sadra-story.is-interactive .sadra-portrait {max-width:34svh}
+  .sadra-copy .eyebrow {font-size:.67rem}
+  .sadra-copy h3 {font-size:clamp(1.55rem,5.2vw,2rem)}
+  .sadra-arabic {font-size:1.35rem}
+  .sadra-copy ul,.present .sadra-copy ul {font-size:.91rem;line-height:1.35;margin-top:.45rem}
+  .sadra-copy li+li {margin-top:.24em}
+  .sadra-timeline button {width:2.4rem;height:2.4rem}
+  .sadra-controls {gap:.32rem}
+  .sadra-controls button {min-height:2.5rem;padding-inline:.6rem}
+  .sadra-controls a {margin-inline-start:.25rem}
+}
+@media (max-height:560px) and (min-width:720px) {
+  .sadra-story {--sadra-gap:1rem}
+  .sadra-portrait {max-width:67svh;justify-self:center}
+  .sadra-story.is-interactive .sadra-timeline {gap:.2rem}
+  .sadra-timeline button {width:2.25rem;height:2.25rem}
+  .sadra-copy h3 {font-size:clamp(1.75rem,5.6vh,2.6rem)}
+  .sadra-arabic {font-size:1.42rem;margin:.3rem 0}
+  .sadra-copy ul,.present .sadra-copy ul {font-size:.95rem}
+  .present .sadra-story.is-interactive .sadra-panel {padding-bottom:1.2rem}
+}
+</style>
+<style id="unity-styles">
+/* The card exhibit shares the chapter's palette and uses the same reading fallback. */
+.unity {--unity-ink:#f5e7ce;--unity-gold:#e6bc79;color:var(--unity-ink);background:#100b09}
+.unity-panel {display:grid;gap:1.1rem;padding-block:1.2rem 2rem}
+.unity-display {
+  position:relative;
+  display:grid;
+  place-items:center;
+  min-height:0;
+  aspect-ratio:1.35;
+  background:#0c0907;
+  border:1px solid #e6bc7938;
+  overflow:hidden;
+  isolation:isolate;
+}
+.unity-display canvas {position:absolute;inset:0;width:100%;height:100%;max-width:none}
+.unity-display[data-lighting="discovery"] {cursor:crosshair;touch-action:pan-y}
+.unity.is-interactive .unity-display.rendering .unity-illustration {display:none}
+.unity:not(.is-interactive) .unity-display canvas {visibility:hidden}
+.unity-illustration {
+  position:absolute;
+  inset:0;
+  display:grid;
+  place-items:center;
+  background:radial-gradient(ellipse at 49% 73%,#533019 0,#22150e 34%,#0c0907 72%);
+  perspective:650px;
+}
+.unity-illustration::before {
+  content:"";
+  position:absolute;
+  width:58%;
+  height:12%;
+  bottom:14%;
+  border-radius:50%;
+  background:#100a06b5;
+  filter:blur(9px);
+}
+.unity-ace {
+  position:relative;
+  display:grid;
+  place-items:center;
+  height:45%;
+  aspect-ratio:5/7;
+  border-radius:.35rem;
+  background:#f0dbb5;
+  color:#211811;
+  font:clamp(2.2rem,8vw,7rem)/1 var(--serif);
+  box-shadow:0 1px 2px #faf1dd inset,0 24px 32px #050403a0;
+  transform:rotate(-10deg) rotateY(-18deg);
+}
+.unity-ace::before,.unity-ace::after {
+  position:absolute;
+  font:700 clamp(.64rem,2vw,1.2rem)/1 var(--serif);
+  content:"A";
+  top:.5rem;
+  left:.5rem;
+}
+.unity-ace::after {inset:auto .5rem .5rem auto;transform:rotate(180deg)}
+.unity-thread {position:absolute;width:1px;height:29%;left:47%;top:0;background:#e1bc7c;opacity:0}
+.unity[data-thread] .unity-thread {opacity:.82}
+.unity-rings {position:absolute;inset:18% 26%;display:none;place-items:center}
+.unity-rings i {
+  position:absolute;
+  width:90%;
+  height:83%;
+  border:1px solid #e6bc79af;
+  border-radius:50%;
+  transform:rotate(var(--lean)) scaleX(.65);
+  box-shadow:0 0 18px #e3a65536,inset 0 0 10px #e3a65526;
+}
+.unity-rings b {font:400 clamp(1.4rem,6vw,4.25rem)/1 var(--serif);color:var(--unity-gold)}
+.unity[data-unity-stage="2"] :is(.unity-ace,.unity-thread) {display:none}
+.unity[data-unity-stage="2"] .unity-rings {display:grid}
+.unity-fallback-caption {align-self:end;z-index:1;margin:.5rem .75rem;text-align:center;color:#dfc9ad;font-size:.76rem}
+.unity-copy {display:grid;gap:1.45rem;min-width:0}
+.unity-beat {align-self:center}
+.unity-beat .eyebrow {color:var(--unity-gold);font-size:.73rem}
+.unity-beat h3 {margin:.55rem 0 .7rem;font-size:clamp(2rem,4.3vw,4rem);text-wrap:pretty}
+.unity-beat .unity-arabic {margin:.62rem 0 0;font:clamp(1.45rem,3vw,2.35rem)/1.24 var(--serif);color:var(--unity-gold);text-align:left}
+.unity-beat ul {margin:.85rem 0 0;padding-inline-start:1.13em;color:#e7d6bd;line-height:1.47}
+.unity-beat li+li {margin-top:.46em}
+.unity-beat li::marker {color:var(--unity-gold)}
+.unity-discovery li {font:clamp(1.4rem,3vw,2.4rem)/1.2 var(--serif);list-style:none;padding:0}
+.unity-discovery ul {padding:0}
+.unity-light-tools {display:none}
+.unity-mechanism {margin-top:.7rem;color:#dbc5ad;font-size:.92rem}
+.unity.is-interactive .unity-mechanism {display:none}
+.unity-light-tools p {color:#d7c2a6;font-size:.86rem}
+.unity-light-tools button,.unity-nav button {font-size:.83rem}
+.unity-nav {display:none}
+.unity.is-interactive::after {content:"";display:block;height:235svh}
+.unity.is-interactive .unity-panel {
+  position:sticky;
+  top:var(--head);
+  min-height:calc(100svh - var(--head));
+  grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);
+  align-content:center;
+  align-items:center;
+  gap:clamp(.65rem,2vh,1.2rem) clamp(1.1rem,3vw,2.75rem);
+}
+.unity.is-interactive .unity-copy {gap:0}
+.unity.is-interactive .unity-beat {grid-area:1/1;visibility:hidden}
+.unity.is-interactive .unity-beat[data-active] {visibility:visible}
+.unity.is-interactive .unity-discovery li[aria-hidden="true"] {visibility:hidden}
+.unity.is-interactive .unity-light-tools {display:grid;justify-items:start;gap:.5rem;margin-top:1.15rem}
+.unity.is-interactive .unity-nav {
+  grid-column:1/-1;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:.4rem;
+}
+.unity-nav button {background:#1c140e;color:#e3cfb0;padding-inline:.73rem}
+.unity-nav button[aria-current="step"] {color:#1e130a;background:var(--unity-gold);border-color:var(--unity-gold)}
+.unity-nav a {margin-inline-start:.4rem;font-size:.84rem;color:#e3cfb0}
+.present .unity.is-interactive .unity-panel {padding-bottom:4.15rem}
+.present .unity-beat ul {font-size:clamp(1rem,1.45vw,1.25rem)}
+.unity-finale {
+  background:#100b09;
+  padding-block:clamp(3.6rem,11vw,9rem);
+  text-align:center;
+}
+.unity-finale p {max-width:56ch;margin:0 auto;color:#dbc5ad;font-size:clamp(.9rem,1.32vw,1.03rem)}
+.unity-finale blockquote {margin-top:1.5rem;font-size:clamp(2.05rem,6.4vw,6rem);letter-spacing:-.045em}
+.unity-finale blockquote span {display:block;color:#f2c98e}
+.present .unity-finale {min-height:calc(100svh - var(--head) - 14px);display:grid;place-items:center}
+.sadra-unity-reading .essay-body {grid-column:2}
+@media (prefers-reduced-motion:no-preference) {
+  .unity.is-interactive .unity-beat[data-active] {animation:unity-copy-in .33s ease-out both}
+  .unity.is-interactive .unity-discovery li:not([aria-hidden]) {animation:unity-copy-in .36s ease-out both}
+}
+@keyframes unity-copy-in {from {opacity:0;transform:translateY(.35rem)} to {opacity:1;transform:translateY(0)}}
+@media (max-width:850px) {.sadra-unity-reading .essay-body {grid-column:1}}
+@media (max-width:719px) {
+  .unity.is-interactive .unity-panel {grid-template-columns:minmax(0,1fr);padding-block:.7rem 1.2rem}
+  .unity-display {aspect-ratio:1.58}
+  .unity.is-interactive .unity-display {width:min(100%,62svh);justify-self:center}
+  .unity-beat h3 {font-size:clamp(1.77rem,6.5vw,2.7rem)}
+  .unity-beat .unity-arabic {font-size:1.48rem}
+  .unity-beat ul,.present .unity-beat ul {margin-top:.5rem;font-size:.95rem}
+  .unity-discovery li {font-size:clamp(1.28rem,5vw,1.82rem)}
+  .unity.is-interactive .unity-light-tools {margin-top:.65rem}
+  .unity-nav button {padding-inline:.5rem}
+}
+@media (max-width:719px) and (max-height:680px) {
+  .unity.is-interactive .unity-panel {gap:.46rem}
+  .unity.is-interactive .unity-display {width:min(100%,46svh);aspect-ratio:1.84}
+  .unity-beat h3 {font-size:clamp(1.48rem,5.6vw,2rem);margin:.36rem 0 .48rem}
+  .unity-beat .unity-arabic {margin-top:.37rem;font-size:1.3rem}
+  .unity-beat ul,.present .unity-beat ul {font-size:.88rem;line-height:1.35;margin-top:.4rem}
+  .unity-beat li+li {margin-top:.31em}
+  .unity.is-interactive .unity-light-tools {gap:.35rem;margin-top:.5rem}
+  .unity-light-tools button {min-height:2.38rem}
+  .unity.is-interactive .unity-nav {gap:.28rem}
+  .unity-nav button {font-size:.76rem;min-height:2.5rem;padding-inline:.39rem}
+  .unity-nav a {font-size:.76rem;margin-inline-start:.13rem}
+}
+@media (min-width:720px) and (max-height:570px) {
+  .unity.is-interactive .unity-panel,.present .unity.is-interactive .unity-panel {padding-block:.6rem 1.15rem;row-gap:.55rem}
+  .unity.is-interactive .unity-display {width:min(100%,82svh);aspect-ratio:1.5;justify-self:center}
+  .unity-beat h3 {font-size:clamp(1.65rem,4.7vh,2.55rem);margin:.45rem 0 .55rem}
+  .unity-beat ul,.present .unity-beat ul {font-size:.97rem;line-height:1.38;margin-top:.64rem}
+  .unity.is-interactive .unity-light-tools {margin-top:.7rem}
 }
 </style>
 <style id="interview-styles">
@@ -677,24 +1027,162 @@ footer{border-top:1px solid var(--line);padding:1.2rem 0;color:var(--muted)}
 
 <section id="sadra" aria-labelledby="sadra-title">
   <header class="wrap chapter-head"><p class="eyebrow">Mulla Sadra</p><h2 id="sadra-title">The soul in becoming</h2><p class="lead">A change in what a thing does and a change in its mode of existence are different philosophical claims.</p></header>
-  <div class="sequence" style="--travel:225svh" data-sequence="sadra">
-    <div class="wrap sticky sadra-grid stage">
-      <figure><canvas id="surface-art" aria-hidden="true"></canvas><figcaption>Appearance. The same form takes on new colors and orientation.</figcaption></figure>
-      <figure><canvas id="substance-art" aria-hidden="true"></canvas><figcaption>Substantial motion. A visual metaphor in which the form itself transforms continuously.</figcaption></figure>
-      <div class="sadra-controls">
-        <p class="eyebrow" id="sadra-count">Corporeal origination</p>
-        <h3 id="sadra-label">Embodied beginning</h3><p id="sadra-detail">The human soul begins as an embodied form.</p>
-        <div class="controls"><button type="button" data-step="sadra:-1">Back</button><button type="button" data-step="sadra:1">Next</button><button type="button" data-seek="sadra:0">Replay</button><a href="#sadra-reading">Read the argument</a></div>
+  <div class="sadra-story" data-sequence="sadra">
+    <div class="wrap sadra-panel">
+      <ol class="sadra-timeline" role="list" aria-label="Developmental stages"></ol>
+      <div class="sadra-stages">
+        <article class="sadra-stage" aria-labelledby="sadra-embodied">
+          <figure class="sadra-portrait">
+            <img src="assets/sadra/01-embodied-beginning.webp" alt="A curled fetus silhouetted inside a softly lit womb." width="1536" height="1024" decoding="async">
+          </figure>
+          <div class="sadra-copy">
+            <p class="eyebrow">Corporeal origination</p>
+            <p class="sadra-arabic" lang="ar" dir="rtl">النشأة الجسمانية</p>
+            <h3 id="sadra-embodied">Embodied Beginning</h3>
+            <ul>
+              <li>The soul begins with bodily existence.</li>
+              <li>Rational powers have yet to emerge.</li>
+              <li>Embodiment grounds later development.</li>
+            </ul>
+          </div>
+        </article>
+        <article class="sadra-stage" aria-labelledby="sadra-sensation">
+          <figure class="sadra-portrait">
+            <img src="assets/sadra/02-sensation.webp" alt="An infant reaches toward a shaft of warm light." width="1536" height="1024" decoding="async">
+          </figure>
+          <div class="sadra-copy">
+            <p class="eyebrow">Sensory awareness</p>
+            <p class="sadra-arabic" lang="ar" dir="rtl">الإحساس</p>
+            <h3 id="sadra-sensation">Sensation</h3>
+            <ul>
+              <li>The senses provide our first contact with the world.</li>
+              <li>Sight, touch, and hearing ground early awareness.</li>
+              <li>The soul develops sensory powers.</li>
+            </ul>
+          </div>
+        </article>
+        <article class="sadra-stage" aria-labelledby="sadra-imagination">
+          <figure class="sadra-portrait">
+            <img src="assets/sadra/03-imagination.webp" alt="A child looks upward among faint stars, an orbit, and a sketched bird." width="1536" height="1024" decoding="async">
+          </figure>
+          <div class="sadra-copy">
+            <p class="eyebrow">Inner images</p>
+            <p class="sadra-arabic" lang="ar" dir="rtl">الخيال</p>
+            <h3 id="sadra-imagination">Imagination</h3>
+            <ul>
+              <li>The soul retains and reshapes images.</li>
+              <li>We can call absent things to mind.</li>
+              <li>Imagination extends experience beyond sensation.</li>
+            </ul>
+          </div>
+        </article>
+        <article class="sadra-stage" aria-labelledby="sadra-intellect">
+          <figure class="sadra-portrait">
+            <img src="assets/sadra/04-intellect.webp" alt="An adolescent reflects over an open manuscript framed by geometric diagrams." width="1536" height="1024" decoding="async">
+          </figure>
+          <div class="sadra-copy">
+            <p class="eyebrow">Abstract reasoning</p>
+            <p class="sadra-arabic" lang="ar" dir="rtl">التعقل</p>
+            <h3 id="sadra-intellect">Intellect</h3>
+            <ul>
+              <li>We become capable of abstract reasoning.</li>
+              <li>We grasp patterns across particular experiences.</li>
+              <li>Knowledge transforms the knower.</li>
+            </ul>
+          </div>
+        </article>
+        <article class="sadra-stage" aria-labelledby="sadra-subsistence">
+          <figure class="sadra-portrait">
+            <img src="assets/sadra/05-spiritual-subsistence.webp" alt="The same person as a smiling adult, seated before an arc of warm light." width="1536" height="1024" decoding="async">
+          </figure>
+          <div class="sadra-copy">
+            <p class="eyebrow">Intellectual perfection</p>
+            <p class="sadra-arabic" lang="ar" dir="rtl">روحانية البقاء</p>
+            <h3 id="sadra-subsistence">Spiritual Subsistence</h3>
+            <ul>
+              <li>The soul reaches a higher mode of being.</li>
+              <li>Knowing changes the knower’s way of existing.</li>
+              <li>One soul continues through this development.</li>
+            </ul>
+          </div>
+        </article>
       </div>
+      <div class="controls sadra-controls">
+        <button type="button" data-step="sadra:-1">Back</button>
+        <button type="button" data-step="sadra:1">Next</button>
+        <button type="button" data-seek="sadra:0">Replay</button>
+        <a href="#sadra-takeaway">Takeaway</a>
+      </div>
+      <p id="sadra-stage-status" class="visually-hidden" role="status"></p>
     </div>
   </div>
-  <article class="wrap essay" id="sadra-reading">
-    <div><p class="eyebrow kicker">Substantial motion</p><h3>Becoming changes the subject</h3></div>
+  <aside class="wrap sadra-takeaway" id="sadra-takeaway" aria-label="Sadra’s central claim">
+    <blockquote>
+      <p class="sadra-arabic" lang="ar" dir="rtl">جسمانية الحدوث، روحانية البقاء</p>
+      <p>Corporeal in origination, spiritual in subsistence.</p>
+    </blockquote>
+    <p class="lead">When Nūr improves through training, does it change its mode of being or become better at what it does?</p>
+    <a href="#sadra-reading">Read the argument</a>
+  </aside>
+  <article id="sadra-reading" aria-labelledby="sadra-argument-title">
+  <div class="wrap essay">
+    <div><p class="eyebrow kicker">Substantial motion</p><h3 id="sadra-argument-title">Becoming changes the subject</h3></div>
     <div class="essay-body">
       <p>Mulla Sadra understands existence as admitting degrees of intensity. Through substantial motion (<i>al-ḥaraka al-jawhariyya</i>), change reaches the very substance of natural beings. One line of reasoning treats changing accidents, such as states or qualities, as effects whose continuous renewal calls for an explanation in the nature of the underlying thing. Unity across change can consist in the continuity of a developing existence.<sup><a href="#ref-sm">[6]</a></sup></p>
       <p>The human soul is corporeal in origination and spiritual in subsistence. It begins in embodied life and can develop from sensible through imaginative and rational modes. Cognition matters to that development. Where knowing makes the intelligible present to the soul, intellectual perfection concerns the knower’s own mode of being. Self-knowledge has a place in that development. It is distinct from a performance measure or a detached inventory of representations.<sup><a href="#ref-st">[7]</a></sup><sup><a href="#ref-sc">[8]</a></sup></p>
-      <h3>Knowing transforms the knower</h3>
-      <p>Mulla Sadra defends the unity of intellect and intelligible (<i>ittiḥād al-ʿāqil wa-l-maʿqūl</i>): in knowing, the knower does not just receive a copy of a form but becomes one with it, so knowing raises the knower’s own mode of existence. A change in properties, such as a leaf turning from green to red, leaves the substance the same. Substantial transformation is a change in what the thing is.<sup><a href="#ref-st">[7]</a></sup></p>
+    </div>
+  </div>
+  <section class="unity" id="sadra-unity" data-sequence="unity" aria-label="Unity of Intellect and Intelligible">
+    <div class="wrap unity-panel">
+      <figure class="scene unity-display" id="unity-scene" aria-label="A floating playing card and its transformation into a form understood by the intellect">
+        <div class="unity-illustration" aria-hidden="true">
+          <span class="unity-thread"></span><span class="unity-ace">♠</span>
+          <span class="unity-rings"><i style="--lean:0deg"></i><i style="--lean:60deg"></i><i style="--lean:120deg"></i><b>♠</b></span>
+        </div>
+        <figcaption class="unity-fallback-caption" data-fallback>Illustrated view of the floating card.</figcaption>
+      </figure>
+      <div class="unity-copy">
+        <div class="unity-beat">
+          <p class="eyebrow">The Mystery</p>
+          <h3>You see it.<br>But do you understand it?</h3>
+        </div>
+        <div class="unity-beat unity-discovery">
+          <h3 class="visually-hidden">The Discovery</h3>
+          <p class="eyebrow" aria-hidden="true">The Discovery</p>
+          <ul><li>Same object.</li><li>Same phenomenon.</li><li>Different understanding.</li></ul>
+          <div class="unity-light-tools">
+            <p>Move the spotlight across the card.</p>
+            <button type="button" id="unity-reveal" aria-pressed="false" aria-controls="unity-scene">Reveal thread</button>
+          </div>
+          <p class="unity-mechanism">A fine thread supports the card from above.</p>
+        </div>
+        <div class="unity-beat">
+          <p class="unity-arabic" lang="ar" dir="rtl">اتحاد العاقل والمعقول</p>
+          <h3>Unity of Intellect and Intelligible</h3>
+          <ul>
+            <li>Knowledge is more than acquiring information.</li>
+            <li>In intellection, the intellect becomes united with the intelligible form.</li>
+            <li>Genuine understanding transforms the knower.</li>
+          </ul>
+        </div>
+      </div>
+      <nav class="unity-nav" aria-label="Floating card stages">
+        <button type="button" data-seek="unity:0">Mystery</button>
+        <button type="button" data-seek="unity:1">Discovery</button>
+        <button type="button" data-seek="unity:2">Transformation</button>
+        <a href="#unity-finale">Takeaway</a>
+      </nav>
+      <p class="visually-hidden" id="unity-status" role="status"></p>
+    </div>
+  </section>
+  <aside class="unity-finale" id="unity-finale" aria-label="Takeaway from the floating card">
+    <div class="wrap">
+      <p>The trick illustrates how understanding changes the knower. Sadra’s claim goes further. In intellection, the form becomes one with the intellect that grasps it.<sup><a href="#ref-st">[7]</a></sup></p>
+      <blockquote>The trick remained the same.<span>The knower did not.</span></blockquote>
+    </div>
+  </aside>
+  <div class="wrap essay sadra-unity-reading">
+    <div class="essay-body">
       <h3>Where Sadra departs from Ibn Sina</h3>
       <p>Ibn Sina held that the soul is spiritual from the moment it comes into being with its body, that motion occurs only in quantity, quality, place and position, never in substance, and he rejected the unity of intellect and intelligible. Sadra reverses all three: the soul begins as corporeal and becomes spiritual, substance itself moves, and knowing unites the knower with the known.<sup><a href="#ref-v">[4]</a></sup><sup><a href="#ref-sm">[6]</a></sup></p>
       <p><strong>For AI.</strong> As Dr. Hassan noted, machine learning can be called analogous to substantial motion, but a strict comparison first requires showing that a machine is a substance (<i>jawhar</i>) at all in Sadra’s sense. His philosophy would not support the claim that sufficiently complex machinery must acquire a soul. That would need a further argument that complexity amounts to intensification of existence.<sup><a href="#ref-hh">[10]</a></sup></p>
@@ -703,6 +1191,7 @@ footer{border-top:1px solid var(--line);padding:1.2rem 0;color:var(--muted)}
       <p><strong>Objection.</strong> An artifact could conceivably undergo internally organized development, and a critic could ask why carbon-based origins are required. The question for a Sadrian extension would be whether such a process constitutes the becoming of a unified subject. Neither the historical account nor the stipulated update establishes that criterion for Nūr.</p>
       <p class="coda"><strong>Finding.</strong> Greater computational complexity and genuine improvement are compatible with substantial development of a subject only if a further argument connects the two. This case gives us evidence for improvement.</p>
     </div>
+  </div>
   </article>
 </section>
 
@@ -1211,12 +1700,9 @@ footer{border-top:1px solid var(--line);padding:1.2rem 0;color:var(--muted)}
     ['Bodily isolation','Imagine no contact with objects or between limbs, no felt air, no sight of your body, and no sensory knowledge of your surroundings.'],
     ['Without awareness of your body or surroundings, would you still affirm that you exist?','Consider Ibn Sina’s imagined subject. This simulation uses your existing senses and memories.']
   ];
-  const sadra = [
-    ['Corporeal origination','Embodied beginning','The soul begins as an embodied form. Both figures start from the same geometry.'],
-    ['Sensation','Sensible life','Sensing belongs to embodied life. On the left, light and color change while the geometry stays fixed.'],
-    ['Imagination','New powers','Imaginative activity introduces new powers. The figure on the right transforms through continuous intermediate forms.'],
-    ['Spiritual subsistence','Rational development','A higher mode of intellection belongs to the same developing soul. The changing geometry is an analogy for existential development.']
-  ];
+  const sadra = all('#sadra .sadra-stage');
+  const unity = all('#sadra-unity .unity-beat');
+  const unityStops = [.12,.51,.89];
   const court = [
     ['Approach','Above the courthouse','Approach the building and descend toward the entrance.'],
     ['Entrance','At the threshold','The entrance opens onto the center aisle.'],
@@ -1228,14 +1714,12 @@ footer{border-top:1px solid var(--line);padding:1.2rem 0;color:var(--muted)}
     no:'This challenges Ibn Sina’s starting intuition. A critic can ask whether the ability to imagine the scenario already depends on capacities acquired through embodiment.',
     unsure:'Uncertainty is reasonable. The experiment requires a judgment about a situation a reader with sensory experience can only imagine.'
   };
-  const stageTable = { intro: opening, farabi: cosmos, ikhwan, ibn: flying, sadra, court };
+  const stageTable = { intro: opening, farabi: cosmos, ikhwan, ibn: flying, sadra, unity, court };
   const exhibits = Object.fromEntries(all('[data-sequence]').map(root => [root.dataset.sequence,{root, panel:root.firstElementChild, index:-1, progress:0}]));
   const motionListeners = new Map();
   const topBar = document.querySelector('.bar');
   const cosmetic = canvasPainter(document.querySelector('.dust'));
   const relationArt = canvasPainter(get('ikh-art'));
-  const surface = canvasPainter(get('surface-art'));
-  const substance = canvasPainter(get('substance-art'));
   let active = 0;
   let pendingFrame = false;
   let userSound = false;
@@ -1258,6 +1742,65 @@ footer{border-top:1px solid var(--line);padding:1.2rem 0;color:var(--muted)}
     button.append(title,caption);
     diagram.append(button);
   });
+
+  // Sadra's cards supply the timeline labels, live announcements, and static reading order.
+  const sadraTimeline = exhibits.sadra.root.querySelector('.sadra-timeline');
+  const sadraCanPin = matchMedia('(min-height: 550px), (min-width: 720px) and (min-height: 380px)');
+  const sadraFrames = sadra.map(card=>card.querySelector('.sadra-portrait'));
+  const sadraStops = sadra.map((card,index)=>{
+    const item = document.createElement('li');
+    const button = document.createElement('button');
+    button.type='button';
+    button.dataset.seek='sadra:'+index;
+    button.textContent=String(index+1).padStart(2,'0');
+    button.setAttribute('aria-label','Stage '+(index+1)+' of '+sadra.length+' · '+card.querySelector('h3').textContent);
+    button.setAttribute('aria-controls',card.querySelector('h3').id);
+    item.append(button);
+    sadraTimeline.append(item);
+    return button;
+  });
+  function setSadraLayout() {
+    const exhibit=exhibits.sadra;
+    exhibit.root.classList.toggle('is-interactive',sadraCanPin.matches);
+    exhibit.index=-1;
+    if(!sadraCanPin.matches) {
+      exhibit.root.removeAttribute('data-scene-visible');
+      for(const card of sadra) {
+        card.removeAttribute('data-active');
+        card.removeAttribute('aria-hidden');
+      }
+    }
+    update();
+  }
+  sadraCanPin.addEventListener('change',setSadraLayout);
+  setSadraLayout();
+
+  // Unity uses the existing scroll driver and exposes an optical reveal to keyboard and touch users.
+  const unityRoot=exhibits.unity.root;
+  const unityDisplay=get('unity-scene');
+  const unityReveal=get('unity-reveal');
+  const unityNav=all('.unity-nav button',unityRoot);
+  const discoveryLines=all('.unity-discovery li',unityRoot);
+  const unityCanPin=matchMedia('(min-height: 550px), (min-width: 720px) and (min-height: 380px)');
+  function setUnityLayout() {
+    unityRoot.classList.toggle('is-interactive',unityCanPin.matches);
+    exhibits.unity.index=-1;
+    if(!unityCanPin.matches) {
+      unityRoot.removeAttribute('data-unity-stage');
+      unityRoot.removeAttribute('data-thread');
+      unityDisplay.removeAttribute('data-lighting');
+      for(const copy of [...unity,...discoveryLines]) copy.removeAttribute('aria-hidden');
+    }
+    update();
+  }
+  unityCanPin.addEventListener('change',setUnityLayout);
+  unityReveal.addEventListener('click',()=>{
+    const pressed=unityReveal.getAttribute('aria-pressed')!=='true';
+    unityReveal.setAttribute('aria-pressed',String(pressed));
+    set('unity-status',pressed?'A fine thread runs from the top of the card to the rig above it.':'The spotlight is free to move.');
+    update();
+  });
+  setUnityLayout();
 
   function canvasPainter(canvas) {
     const context = canvas.getContext('2d');
@@ -1284,36 +1827,17 @@ footer{border-top:1px solid var(--line);padding:1.2rem 0;color:var(--muted)}
       context.fillRect(x,y,i%6===0?2:1,i%6===0?2:1);
     }
   }
-  function plotForm(paint,progress,deform) {
-    const frame = paint();
-    if (!frame) return;
-    const {context,width,height}=frame;
-    const count=14;
-    const angle=progress*1.1+.32;
-    const scale=Math.min(width,height)*.33;
-    const project=(u,v)=>{
-      const phase=deform ? progress : 0;
-      const radius=1+phase*.36*Math.sin(3*u)*Math.sin(v)**2;
-      const x=radius*Math.cos(u)*Math.sin(v);
-      const y=radius*Math.sin(u)*Math.sin(v);
-      const z=Math.cos(v)*(1+phase*.20)+.15*phase*Math.sin(2*u)*Math.sin(v);
-      const rx=x*Math.cos(angle)+y*Math.sin(angle);
-      const ry=-x*Math.sin(angle)+y*Math.cos(angle);
-      const depth=.52*ry-.82*z;
-      const perspective=2.9/(3.2-depth);
-      return [width*.5+rx*scale*perspective,height*.5+(ry*.82+z*.52)*scale*perspective,depth];
-    };
-    const trace=(point,samples)=>{
-      for(let i=0;i<samples;i++){
-        const a=point(i),b=point(i+1);
-        const alpha=.23+clamp((a[2]+1.25)/2.5)*.73;
-        context.strokeStyle='hsla('+(34-progress*(deform?3:22))+',65%,'+(67+progress*10)+'%,'+alpha+')';
-        context.beginPath();context.moveTo(a[0],a[1]);context.lineTo(b[0],b[1]);context.stroke();
-      }
-    };
-    context.lineWidth=1.15;
-    for(let i=1;i<count;i++) trace(j=>project(j*2*Math.PI/56,i*Math.PI/count),56);
-    for(let i=0;i<24;i++) trace(j=>project(i*2*Math.PI/24,j*Math.PI/32),32);
+  function paintSadra(progress) {
+    const phase=progress*(sadra.length-1);
+    const base=Math.floor(phase);
+    // Keep the lower frame opaque so an adjacent dissolve never fades through black.
+    const blend=smooth((phase-base-.27)/.46);
+    sadraFrames.forEach((frame,index)=>{
+      const opacity=index===base ? 1 : index===base+1 ? blend : 0;
+      frame.style.setProperty('--frame-opacity',opacity);
+      const scale=reduced.matches ? 1 : 1+.045*clamp(Math.abs(phase-index));
+      frame.style.setProperty('--frame-scale',scale);
+    });
   }
   function plotRelations(progress) {
     const frame=relationArt();
@@ -1376,7 +1900,33 @@ footer{border-top:1px solid var(--line);padding:1.2rem 0;color:var(--muted)}
       get('flying-reply').hidden=!final;
       get('flying-response').hidden=!final||!selectedSelf;
     }
-    if (name==='sadra') {set('sadra-count',record[0]);set('sadra-label',record[1]);set('sadra-detail',record[2]);}
+    if (name==='sadra') {
+      sadra.forEach((card,i)=>{
+        card.toggleAttribute('data-active',card===record);
+        if(card===record) {
+          card.removeAttribute('aria-hidden');
+          sadraStops[i].setAttribute('aria-current','step');
+        } else {
+          card.setAttribute('aria-hidden','true');
+          sadraStops[i].removeAttribute('aria-current');
+        }
+      });
+    }
+    if (name==='unity') {
+      unityRoot.dataset.unityStage=index;
+      unityDisplay.dataset.lighting=['mystery','discovery','transformation'][index];
+      unity.forEach((copy,i)=>{
+        copy.toggleAttribute('data-active',i===index);
+        if(i===index) {
+          copy.removeAttribute('aria-hidden');
+          unityNav[i].setAttribute('aria-current','step');
+        } else {
+          copy.setAttribute('aria-hidden','true');
+          unityNav[i].removeAttribute('aria-current');
+        }
+      });
+      if(index!==1) unityReveal.setAttribute('aria-pressed','false');
+    }
     if (name==='court') {set('court-count',record[0]);set('court-label',record[1]);set('court-detail',record[2]);}
     for (const button of all('[data-step^="'+name+':"]')) {
       const direction = Number(button.dataset.step.split(':')[1]);
@@ -1400,7 +1950,16 @@ footer{border-top:1px solid var(--line);padding:1.2rem 0;color:var(--muted)}
       exhibit.panel.style.setProperty('--hand-alpha',hands);
     }
     if (name==='ikhwan') plotRelations(value);
-    if (name==='sadra') {plotForm(surface,value,false);plotForm(substance,value,true);}
+    if (name==='sadra') paintSadra(value);
+    if (name==='unity') {
+      const discovery=exhibits.unity.index===1;
+      const guided=unityReveal.getAttribute('aria-pressed')==='true';
+      unityRoot.toggleAttribute('data-thread',discovery&&(guided||value>=.41));
+      discoveryLines.forEach((line,index)=>{
+        if(value>=[.29,.38,.47][index]||guided) line.removeAttribute('aria-hidden');
+        else line.setAttribute('aria-hidden','true');
+      });
+    }
   }
   function tick() {
     pendingFrame=false;
@@ -1419,14 +1978,25 @@ footer{border-top:1px solid var(--line);padding:1.2rem 0;color:var(--muted)}
     }
     if(sections[index].element===interview) updateInterviewProgress(header);
     for (const [name,exhibit] of Object.entries(exhibits)) {
+      if(name==='sadra'&&!sadraCanPin.matches) continue;
+      if(name==='unity'&&!unityCanPin.matches) {
+        motionListeners.get(name)?.(0,false,0,reduced.matches);
+        continue;
+      }
       const bounds=exhibit.root.getBoundingClientRect();
       const travel=Math.max(1,bounds.height-exhibit.panel.offsetHeight);
       const progress=clamp((header-bounds.top)/travel);
       const visible=bounds.top<innerHeight&&bounds.bottom>header;
-      const stage=Math.round(progress*(stageTable[name].length-1));
+      if(name==='sadra') {
+        exhibit.root.toggleAttribute('data-scene-visible',bounds.top<header+innerHeight*.22&&bounds.bottom>header);
+      }
+      const count=stageTable[name].length;
+      // Center each Sadra stop in its own scroll interval, including the first and last.
+      const timeline=name==='sadra' ? clamp((progress*count-.5)/(count-1)) : progress;
+      const stage=name==='unity' ? Number(progress>=.29)+Number(progress>=.65) : Math.round(timeline*(count-1));
       exhibit.progress=progress;
       if(stage!==exhibit.index) {exhibit.index=stage;setStage(name,stage);}
-      const value=reduced.matches ? stage/(stageTable[name].length-1) : progress;
+      const value=reduced.matches ? (name==='unity' ? unityStops[stage] : stage/(count-1)) : timeline;
       if(visible) setProgress(name,value);
       motionListeners.get(name)?.(value,visible,stage,reduced.matches);
     }
@@ -1438,7 +2008,9 @@ footer{border-top:1px solid var(--line);padding:1.2rem 0;color:var(--muted)}
   function seek(name,index,replay=false) {
     const {root,panel}=exhibits[name];
     const travel=Math.max(1,root.offsetHeight-panel.offsetHeight);
-    const fraction=clamp(index,0,stageTable[name].length-1)/(stageTable[name].length-1);
+    const count=stageTable[name].length;
+    const step=clamp(index,0,count-1);
+    const fraction=name==='sadra' ? (step+.5)/count : name==='unity' ? unityStops[step] : step/(count-1);
     const target=root.getBoundingClientRect().top+scrollY-topBar.offsetHeight+travel*fraction;
     if (replay && name==='intro' && !reduced.matches) {
       const art=panel.querySelector('.hero-art');
@@ -1446,7 +2018,10 @@ footer{border-top:1px solid var(--line);padding:1.2rem 0;color:var(--muted)}
       void art.offsetWidth;
       art.classList.add('hero-intro');
     }
-    window.scrollTo({top:Math.max(0,target),behavior:replay||reduced.matches?'instant':'smooth'});
+    if(name==='sadra') set('sadra-stage-status',sadraStops[step].getAttribute('aria-label'));
+    if(name==='unity') set('unity-status',unityNav[step].textContent);
+    const instant=replay||reduced.matches||((name==='sadra'||name==='unity')&&document.body.classList.contains('present'));
+    window.scrollTo({top:Math.max(0,target),behavior:instant?'instant':'smooth'});
     update();
   }
   function toggleMenu(open,returnFocus=true) {
@@ -1488,6 +2063,59 @@ footer{border-top:1px solid var(--line);padding:1.2rem 0;color:var(--muted)}
     focus.focus({preventScroll:true});
     target.scrollIntoView({behavior:'instant'});
     update();
+    return true;
+  }
+
+  // Projector arrows step through Sadra before resuming chapter navigation.
+  function moveSadra(direction) {
+    if(!sadraCanPin.matches) return false;
+    const exhibit=exhibits.sadra;
+    const header=topBar.offsetHeight;
+    const {top,bottom}=exhibit.root.getBoundingClientRect();
+    const beforeStages=top>header+16;
+    const afterStages=bottom<=header+16;
+    if(beforeStages&&direction<0) return false;
+    if(afterStages&&direction>0) return false;
+
+    const last=sadra.length-1;
+    const destination=beforeStages ? 0 : afterStages ? last : exhibit.index+direction;
+    if(destination>=0&&destination<=last) {
+      seek('sadra',destination);
+      return true;
+    }
+
+    const target=get(destination<0?'sadra':'sadra-takeaway');
+    const focus=destination<0 ? get('sadra-title') : target;
+    focus.tabIndex=-1;
+    focus.focus({preventScroll:true});
+    target.scrollIntoView({behavior:'instant'});
+    update();
+    return true;
+  }
+
+  function moveUnity(direction) {
+    if(!unityCanPin.matches) return false;
+    const header=parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)+5;
+    const {top,bottom}=unityRoot.getBoundingClientRect();
+    if(top>header) {
+      if(direction<0||get('sadra-takeaway').getBoundingClientRect().top>header) return false;
+      seek('unity',0);
+      return true;
+    }
+    if(bottom<=header) {
+      if(direction>0) return false;
+      seek('unity',unity.length-1);
+      return true;
+    }
+    const step=exhibits.unity.index+direction;
+    if(step>=0&&step<unity.length) seek('unity',step);
+    else {
+      const target=get(step<0?'sadra-takeaway':'unity-finale');
+      target.tabIndex=-1;
+      target.focus({preventScroll:true});
+      target.scrollIntoView({behavior:'instant'});
+      update();
+    }
     return true;
   }
 
@@ -1545,6 +2173,10 @@ footer{border-top:1px solid var(--line);padding:1.2rem 0;color:var(--muted)}
     const projecting=document.body.classList.contains('present');
     if(projecting&&get('contents').hidden&&sections[active].element===interview&&['ArrowLeft','ArrowRight'].includes(event.key)) {
       if(moveInterview(event.key==='ArrowRight' ? 1 : -1)) {event.preventDefault();return;}
+    }
+    if(projecting&&get('contents').hidden&&sections[active].element===get('sadra')&&['ArrowLeft','ArrowRight'].includes(event.key)) {
+      const direction=event.key==='ArrowRight' ? 1 : -1;
+      if(moveUnity(direction)||moveSadra(direction)) {event.preventDefault();return;}
     }
     if(event.key==='['||(projecting&&event.key==='ArrowLeft')) {event.preventDefault();jumpChapter(-1);}
     if(event.key===']'||(projecting&&event.key==='ArrowRight')) {event.preventDefault();jumpChapter(1);}
@@ -2502,9 +3134,374 @@ THE SOFTWARE.
     return {scene,camera,draw,smoothCamera:true};
   }
 
+  function makeCardTexture(back) {
+    const canvas=document.createElement('canvas');
+    canvas.width=448;
+    canvas.height=640;
+    const ctx=canvas.getContext('2d');
+    ctx.beginPath();
+    ctx.roundRect(0,0,448,640,23);
+    ctx.clip();
+    ctx.fillStyle='#ecd9b0';
+    ctx.fillRect(0,0,448,640);
+    const random=pseudo(back?687:273);
+    for(let i=0;i<7000;i++) {
+      ctx.fillStyle=random()<.5?'#60453411':'#fff8dd35';
+      ctx.fillRect(random()*448,random()*640,1+random()*2,1+random()*2);
+    }
+    function border(x,y,w,h,r,color,width) {
+      ctx.beginPath();
+      ctx.roundRect(x,y,w,h,r);
+      ctx.strokeStyle=color;
+      ctx.lineWidth=width;
+      ctx.stroke();
+    }
+    border(19,19,410,602,15,'#907146',2);
+    if(back) {
+      ctx.fillStyle='#52251b';
+      ctx.beginPath();
+      ctx.roundRect(32,32,384,576,10);
+      ctx.fill();
+      ctx.save();
+      ctx.clip();
+      ctx.strokeStyle='#d5a87366';
+      ctx.lineWidth=1;
+      for(let x=-580;x<470;x+=12) {
+        ctx.beginPath();ctx.moveTo(x,32);ctx.lineTo(x+575,608);ctx.stroke();
+        ctx.beginPath();ctx.moveTo(448-x,32);ctx.lineTo(-127-x,608);ctx.stroke();
+      }
+      ctx.restore();
+      border(48,48,352,544,8,'#dbb783',4);
+      for(const y of [166,320,474]) {
+        ctx.strokeStyle='#ebc591';
+        ctx.lineWidth=2;
+        for(let i=0;i<12;i++) {
+          ctx.beginPath();
+          ctx.ellipse(224,y,64,23,i*Math.PI/6,0,Math.PI*2);
+          ctx.stroke();
+        }
+      }
+    } else {
+      ctx.fillStyle='#211a15';
+      for(const [x,y,a] of [[52,66,0],[396,574,Math.PI]]) {
+        ctx.save();
+        ctx.translate(x,y);
+        ctx.rotate(a);
+        ctx.textAlign='center';
+        ctx.font='bold 47px Georgia';
+        ctx.fillText('A',0,0);
+        ctx.font='34px Georgia';
+        ctx.fillText('♠',0,36);
+        ctx.restore();
+      }
+      ctx.beginPath();
+      ctx.moveTo(224,169);
+      ctx.bezierCurveTo(187,227,105,255,105,315);
+      ctx.bezierCurveTo(105,371,177,398,216,349);
+      ctx.quadraticCurveTo(215,392,177,431);
+      ctx.lineTo(271,431);
+      ctx.quadraticCurveTo(233,392,232,349);
+      ctx.bezierCurveTo(271,398,343,371,343,315);
+      ctx.bezierCurveTo(343,255,261,227,224,169);
+      ctx.fill();
+      ctx.save();
+      ctx.clip();
+      ctx.lineWidth=1.5;
+      ctx.strokeStyle='#bb935bad';
+      for(let i=0;i<24;i++) {
+        ctx.beginPath();
+        ctx.ellipse(224,320,105,29,i*Math.PI/24,0,Math.PI*2);
+        ctx.stroke();
+      }
+      ctx.restore();
+      ctx.fillStyle='#8b6c43';
+      ctx.textAlign='center';
+      ctx.font='16px Georgia';
+      ctx.fillText('ACE OF SPADES',224,481);
+    }
+    const texture=new CanvasTexture(canvas);
+    texture.colorSpace=SRGBColorSpace;
+    return texture;
+  }
+
+  function unityLightTexture(cone=false) {
+    const canvas=document.createElement('canvas');
+    canvas.width=128;
+    canvas.height=cone?256:128;
+    const ctx=canvas.getContext('2d');
+    if(cone) {
+      const pixels=ctx.createImageData(canvas.width,canvas.height);
+      for(let y=0;y<canvas.height;y++) {
+        const t=y/(canvas.height-1);
+        const halfWidth=.014+.45*t;
+        const reach=blend(0,.05,t)*(1-blend(.68,1,t));
+        for(let x=0;x<canvas.width;x++) {
+          const width=Math.abs(x/(canvas.width-1)-.5)/halfWidth;
+          const offset=(y*canvas.width+x)*4;
+          pixels.data.set([255,255,255,Math.round(255*reach*(1-blend(.1,1,width)))],offset);
+        }
+      }
+      ctx.putImageData(pixels,0,0);
+    } else {
+      const gradient=ctx.createRadialGradient(64,64,0,64,64,64);
+      gradient.addColorStop(0,'#ffffffff');
+      gradient.addColorStop(.18,'#ffffffb0');
+      gradient.addColorStop(.54,'#ffffff38');
+      gradient.addColorStop(1,'#ffffff00');
+      ctx.fillStyle=gradient;
+      ctx.fillRect(0,0,128,128);
+    }
+    const texture=new CanvasTexture(canvas);
+    texture.colorSpace=SRGBColorSpace;
+    return texture;
+  }
+
+  // One rendered stage carries the physical card through the discovery and into a spatial model of intellection.
+  function createUnity(invalidate,renderer) {
+    const host=document.getElementById('unity-scene');
+    const guide=document.getElementById('unity-reveal');
+    const scene=new Scene();
+    scene.background=new Color('#0b0807');
+    scene.fog=new FogExp2('#0b0807',.083);
+    const camera=new PerspectiveCamera(45,1,.075,40);
+    renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.25));
+    renderer.toneMappingExposure=1.12;
+    renderer.shadowMap.enabled=true;
+    const random=pseudo(42051);
+    const ambient=new HemisphereLight('#ecd3ac','#573421',1.06);
+    const key=new DirectionalLight('#ffe0a9',2.68);
+    key.position.set(-2.1,5,3.1);
+    key.castShadow=true;
+    key.shadow.mapSize.set(512,512);
+    key.shadow.camera.left=-3;
+    key.shadow.camera.right=3;
+    key.shadow.camera.top=3.7;
+    key.shadow.camera.bottom=-3;
+    key.shadow.normalBias=.025;
+    key.shadow.radius=3;
+    const rim=new PointLight('#ffad63',26,18,2);
+    rim.position.set(2,2.1,-2.4);
+    const spot=new PointLight('#ffdb99',5,12,2);
+    spot.position.set(.2,1.8,2);
+    scene.add(ambient,key,rim,spot);
+
+    const floor=new Mesh(new PlaneGeometry(36,50),new MeshStandardMaterial({color:'#342118',roughness:.96}));
+    floor.rotation.x=-Math.PI/2;
+    floor.position.set(0,-1.58,-15);
+    floor.receiveShadow=true;
+    scene.add(floor);
+    const glow=unityLightTexture();
+    const cone=unityLightTexture(true);
+    function atmosphere(texture,color,w,h) {
+      const material=new MeshBasicMaterial({map:texture,color,transparent:true,depthWrite:false,toneMapped:false,fog:false,opacity:0});
+      const mesh=new Mesh(new PlaneGeometry(w,h),material);
+      scene.add(mesh);
+      return mesh;
+    }
+    const beam=atmosphere(cone,'#d99252',4.8,6.3);
+    beam.position.set(-.27,1.17,-1.85);
+    const rimBeam=atmosphere(cone,'#d1a675',3.6,6.7);
+    rimBeam.position.set(1.15,1.15,-2.7);
+    rimBeam.rotation.z=-.46;
+    const pool=atmosphere(glow,'#c47d44',7,5);
+    pool.rotation.x=-Math.PI/2;
+    pool.position.set(-.22,-1.56,-.42);
+    const halo=atmosphere(glow,'#e8a753',5.2,4.45);
+    halo.position.set(.12,.40,-1.65);
+    const nucleus=atmosphere(glow,'#ffbb65',2.25,1.73);
+
+    const card=new Group();
+    const paper=new MeshStandardMaterial({color:'#ddc49a',roughness:.64,transparent:true,fog:false});
+    const stock=new Mesh(new RoundedBoxGeometry(1.43,2.04,.034,3,.014),paper);
+    stock.castShadow=true;
+    card.add(stock);
+    const cardMaterials=[paper];
+    for(const back of [false,true]) {
+      const material=new MeshStandardMaterial({map:makeCardTexture(back),roughness:.68,transparent:true,alphaTest:.08,fog:false});
+      const side=new Mesh(new PlaneGeometry(1.44,2.05),material);
+      side.position.z=back?-.018:.018;
+      if(back) side.rotation.y=Math.PI;
+      cardMaterials.push(material);
+      card.add(side);
+    }
+    scene.add(card);
+    const threadAttr=new Float32BufferAttribute(new Float32Array(9),3);
+    const threadGeometry=new BufferGeometry().setAttribute('position',threadAttr);
+    const threadMaterial=new LineBasicMaterial({color:'#ffe6b8',transparent:true,opacity:0,depthWrite:false,toneMapped:false,fog:false});
+    const thread=new Line(threadGeometry,threadMaterial);
+    thread.frustumCulled=false;
+    const cardTop=vec(0,0,0),rig=vec(-.31,3.8,-.18),glint=vec(0,0,0);
+    const spark=atmosphere(glow,'#ffe0a5',.45,.45);
+    scene.add(thread);
+
+    const dustPositions=[];
+    for(let i=0;i<180;i++) dustPositions.push((random()-.5)*10,(random()-.39)*5.8,-random()*6+1);
+    const dustGeometry=new BufferGeometry().setAttribute('position',new Float32BufferAttribute(dustPositions,3));
+    const dust=new Points(dustGeometry,new PointsMaterial({map:glow,color:'#dfab71',size:.075,transparent:true,depthWrite:false,opacity:.62}));
+    scene.add(dust);
+
+    // The optical trace travels from the card, then settles onto the same geometry that lights the profile.
+    const profile=[
+      [.08,1.32],[-.46,1.22],[-.79,.94],[-.89,.56],[-.87,.35],[-1.05,.10],
+      [-.93,.01],[-.95,-.13],[-.98,-.21],[-.85,-.43],[-.55,-.51],[-.45,-.76],
+      [-.58,-1.16],[.57,-1.16],[.41,-.68],[.65,-.33],[.9,.06],[.94,.52],[.72,1.03]
+    ];
+    const outline=new CatmullRomCurve3(profile.map(([x,y])=>vec(x,y,0)),true).getPoints(83);
+    const mind=new Group();
+    const shells=[],links=[],lattice=[],rays=[];
+    const depthPoint=(point,layer)=>{
+      const taper=Math.sqrt(1-layer*layer*.39);
+      return vec(point.x*taper,point.y*taper,layer*.60);
+    };
+    for(let i=-4;i<=4;i++) {
+      const shell=curveLine(mind,outline.map(point=>depthPoint(point,i/4)),i===0?'#f6ce8f':'#c9894f',.1);
+      shell.material.depthWrite=false;
+      shells.push(shell);
+    }
+    for(let i=0;i<outline.length-1;i+=7) {
+      const points=Array.from({length:9},(_,j)=>depthPoint(outline[i],(j-4)/4));
+      links.push(curveLine(mind,points,'#ca935e',.1));
+    }
+    const core=new Group();
+    core.position.set(-.02,.44,0);
+    mind.add(core);
+    const motif=[];
+    for(let layer=0;layer<6;layer++) {
+      const points=Array.from({length:61},(_,i)=>{
+        const a=i*Math.PI/30;
+        const angle=layer*Math.PI/6;
+        const r=.53+.045*Math.cos(6*a);
+        return vec(Math.cos(a)*r,Math.sin(a)*r*Math.cos(angle),Math.sin(a)*r*Math.sin(angle));
+      });
+      lattice.push(curveLine(core,points,'#ffe3ad',.1));
+      motif.push(...points.filter((_,i)=>i%4===0));
+    }
+    for(const index of [0,7,14,19,49,58,67,74]) {
+      const edge=outline[index];
+      const anchor=vec(edge.x*.23,.44+(edge.y-.44)*.26,0);
+      const curve=new CatmullRomCurve3([anchor,vec(edge.x*.61,edge.y*.68+.13,.14),edge]);
+      rays.push(curveLine(mind,curve.getPoints(16),'#d9a365',.1));
+    }
+    const stars=new Points(new BufferGeometry().setFromPoints([
+      vec(0,0,0),...motif.filter((_,i)=>i%7===0)
+    ]),new PointsMaterial({map:glow,color:'#ffe0a6',size:.16,transparent:true,opacity:0,depthWrite:false,toneMapped:false}));
+    core.add(stars);
+    const paths=Array.from({length:98},(_,index)=>({
+      x:(random()-.5)*1.62,y:(random()-.5)*2.14,z:(random()-.5)*.8,
+      drift:(random()-.5)*1.72,delay:random()*.085,
+      destination:motif[index%motif.length]
+    }));
+    scene.add(mind);
+    const signalAttr=new Float32BufferAttribute(new Float32Array(paths.length*3),3);
+    const signalGeometry=new BufferGeometry().setAttribute('position',signalAttr);
+    const signal=new Points(signalGeometry,new PointsMaterial({map:glow,color:'#ffd394',size:.12,transparent:true,opacity:0,depthWrite:false,toneMapped:false}));
+    signal.frustumCulled=false;
+    scene.add(signal);
+    const goal=vec(0,0,0);
+    let inputX=0,inputY=0,pointer=false,lightX=0,lightY=0;
+    const aim=event=>{
+      const bounds=host.getBoundingClientRect();
+      inputX=clamp((event.clientX-bounds.left)/bounds.width,0,1)*2-1;
+      inputY=1-clamp((event.clientY-bounds.top)/bounds.height,0,1)*2;
+      pointer=true;
+      invalidate();
+    };
+    host.addEventListener('pointermove',aim);
+    host.addEventListener('pointerdown',aim);
+    host.addEventListener('pointerleave',()=>{pointer=false;invalidate();});
+
+    function draw(progress,stage,time,calm) {
+      const discovery=blend(.25,.52,progress);
+      const dissolve=blend(.58,.80,progress);
+      const headIn=blend(.58,.79,progress);
+      const unified=blend(.745,.91,progress);
+      const guided=guide.getAttribute('aria-pressed')==='true';
+      const automatic=blend(.39,.51,progress);
+      const lightTarget=pointer?inputX*2.45:(1-automatic)*-1.45;
+      const targetX=guided?-.12:lightTarget;
+      lightX=calm?targetX:lightX+(targetX-lightX)*.14;
+      const targetY=pointer&&!guided?inputY:0;
+      lightY=calm?targetY:lightY+(targetY-lightY)*.14;
+      const seconds=calm?0:time;
+      const breath=Math.sin(seconds*1.36);
+      const orbit=calm?0:lightX*.42*(1-dissolve);
+      camera.position.set(-.36+discovery*.54+orbit+headIn*.22,.30+discovery*.45,6.2-discovery*.40+headIn*.34);
+      camera.lookAt(0,.32+discovery*.20-headIn*.22,0);
+      card.visible=dissolve<.98;
+      card.position.set(-.17-dissolve*1.18,.35+breath*.122+dissolve*.33,0);
+      card.rotation.set(.04+.10*Math.sin(seconds*.92),-.29+discovery*.50+Math.sin(seconds*.73)*.18+orbit*.23,-.15+discovery*.09+breath*.048);
+      card.scale.setScalar(1-dissolve*.26);
+      for(const material of cardMaterials) material.opacity=1-dissolve;
+      beam.position.x=-.38+(lightX+.22)*.57*discovery;
+      beam.rotation.z=.22-lightX*.17*discovery;
+      beam.material.opacity=(.38+discovery*.26)*(1-dissolve);
+      rimBeam.material.opacity=.11*(1-dissolve)*(.75+discovery*.42);
+      pool.position.x=lightX*.36*discovery-.2;
+      pool.material.opacity=(.75+discovery*.16)*(1-dissolve);
+      spot.position.set(lightX,.9+lightY*.85,2.7);
+      spot.intensity=(5+discovery*19)*(1-dissolve);
+      key.intensity=2.55-discovery*.63-headIn*1.35;
+      ambient.intensity=1.06-headIn*.51;
+      rim.intensity=26*(1-dissolve);
+      halo.material.opacity=headIn*(.19+unified*.26);
+      dust.rotation.y=seconds*.012;
+      dust.position.y=breath*.055;
+      dust.material.opacity=.69-dissolve*.24;
+
+      const nearThread=1-blend(.14,.65,Math.abs(lightX-card.position.x));
+      const visibleThread=stage===1 ? Math.max(guided?1:0,blend(.283,.325,progress)*(1-blend(.60,.67,progress))) : 0;
+      const wireBrightness=Math.max(automatic*.80,pointer?nearThread*.97:0,guided?1:0);
+      thread.visible=visibleThread*wireBrightness>.01;
+      spark.visible=thread.visible;
+      if(thread.visible) {
+        cardTop.set(.085,1.014,.021).multiplyScalar(card.scale.x).applyQuaternion(card.quaternion).add(card.position);
+        threadAttr.setXYZ(0,rig.x,rig.y,rig.z);
+        threadAttr.setXYZ(1,(rig.x+cardTop.x)*.50+.009,(rig.y+cardTop.y)*.5,(rig.z+cardTop.z)*.5);
+        threadAttr.setXYZ(2,cardTop.x,cardTop.y,cardTop.z);
+        threadAttr.needsUpdate=true;
+        threadMaterial.opacity=visibleThread*wireBrightness;
+        glint.copy(cardTop).lerp(rig,clamp(.25+lightY*.20,0,1));
+        spark.position.copy(glint);
+        spark.position.z+=.022;
+        spark.material.opacity=visibleThread*wireBrightness*.63;
+      }
+
+      mind.visible=headIn>.005;
+      signal.visible=progress>.59;
+      mind.position.set(.87-headIn*.77,.32,-.04);
+      mind.scale.setScalar(1+unified*.105);
+      mind.rotation.y=-.21+headIn*.06+(calm?0:Math.sin(seconds*.42)*.095);
+      core.rotation.z=-.18+unified*.30;
+      nucleus.position.set(mind.position.x-.02,mind.position.y+.47,-.21);
+      nucleus.material.opacity=unified*.46;
+      if(mind.visible) {
+        shells.forEach((shell,i)=>{shell.material.opacity=headIn*(i===4?.49+unified*.44:.085+unified*.17);});
+        links.forEach(line=>{line.material.opacity=headIn*(.06+unified*.24);});
+        rays.forEach(line=>{line.material.opacity=unified*.37;});
+        lattice.forEach((line,i)=>{line.material.opacity=unified*(i===0?.97:.69);});
+        stars.material.opacity=unified*.93;
+      }
+      if(signal.visible) {
+        signal.material.opacity=blend(.59,.71,progress)*(.78-unified*.10);
+        paths.forEach(({x,y,z,drift,delay,destination},i)=>{
+          const travel=blend(.585+delay,.815+delay,progress);
+          goal.copy(destination).applyQuaternion(core.quaternion).add(core.position).multiplyScalar(mind.scale.x).applyQuaternion(mind.quaternion).add(mind.position);
+          const spread=Math.sin(travel*Math.PI)*(1-unified*.72);
+          signalAttr.setXYZ(i,
+            x*(1-travel)-1.28*(1-travel)+goal.x*travel,
+            (.51+y)*(1-travel)+goal.y*travel+drift*spread,
+            z*(1-travel)+goal.z*travel+spread*.55);
+        });
+        signalAttr.needsUpdate=true;
+      }
+    }
+    return {scene,camera,draw,animate:true,smoothCamera:true};
+  }
+
   window.dispatchEvent(new CustomEvent('exhibit3d',{detail:register=>{
     register('farabi',mountScene('cosmos-scene',createCosmos,true));
     register('court',mountScene('court-scene',createCourt));
+    register('unity',mountScene('unity-scene',createUnity));
   }}));
 })();
 </script>

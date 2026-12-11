@@ -8,6 +8,13 @@ const PORT = 8787;
 const MAX_QUESTION_LENGTH = 1600;
 const OPENAI_URL = 'https://api.openai.com/v1/responses';
 const ENV_FILE = new URL('./.env', import.meta.url);
+const sadraImages = new Set([
+  '/assets/sadra/01-embodied-beginning.webp',
+  '/assets/sadra/02-sensation.webp',
+  '/assets/sadra/03-imagination.webp',
+  '/assets/sadra/04-intellect.webp',
+  '/assets/sadra/05-spiritual-subsistence.webp',
+]);
 const sentenceSegmenter = new Intl.Segmenter(undefined, { granularity: 'sentence' });
 const wordSegmenter = new Intl.Segmenter(undefined, { granularity: 'word' });
 
@@ -40,7 +47,7 @@ const csp = [
   "default-src 'none'",
   "script-src 'unsafe-inline'",
   "style-src 'unsafe-inline'",
-  'img-src data: blob:',
+  "img-src 'self' data: blob:",
   'media-src blob: data:',
   "connect-src 'self' data: blob:",
   "frame-ancestors 'none'",
@@ -179,6 +186,12 @@ export async function createPresentationServer({ fetchOpenAI = fetch, initialKey
       if (method === 'GET' && (url === '/' || url === '/index.html')) {
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
         res.end(html);
+        return;
+      }
+      if (method === 'GET' && sadraImages.has(url)) {
+        const image = await readFile(new URL(`.${url}`, import.meta.url));
+        res.writeHead(200, { 'Content-Type': 'image/webp' });
+        res.end(image);
         return;
       }
       if (method === 'GET' && url === '/api/session') {
